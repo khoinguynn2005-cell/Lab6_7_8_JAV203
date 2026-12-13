@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Tìm kiếm lượt đăng ký</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/menu :: menu('registration-search')}"></nav>
+
+<h2>Tìm kiếm lượt đăng ký</h2>
+
+<p class="error" th:if="${error}" th:text="${error}"></p>
+
+<h3>Lọc kết hợp (@Query)</h3>
+<form th:action="@{/registration/search}" th:object="${filter}" method="get" class="card">
+    <div class="grid">
+        <label>Tên sinh viên chứa
+            <input type="text" th:field="*{studentName}">
+        </label>
+        <label>Email
+            <input type="text" th:field="*{email}">
+        </label>
+        <label>Thanh toán
+            <select th:field="*{paid}">
+                <option value="">-- Tất cả --</option>
+                <option value="true">Đã thanh toán</option>
+                <option value="false">Chưa thanh toán</option>
+            </select>
+        </label>
+        <label>Workshop
+            <select th:field="*{workshopId}">
+                <option value="">-- Tất cả --</option>
+                <option th:each="w : ${workshops}" th:value="${w.id}" th:text="${w.title}"></option>
+            </select>
+        </label>
+        <label>Ngày đăng ký
+            <input type="date" th:field="*{registerDate}">
+        </label>
+    </div>
+    <div class="actions">
+        <button>Tìm kiếm</button>
+        <a th:href="@{/registration/search}">Xóa điều kiện</a>
+    </div>
+</form>
+
+<h3>Tìm nhanh theo một tiêu chí (DSL)</h3>
+<div class="card">
+    <form th:action="@{/registration/search/dsl}" method="get" class="toolbar">
+        <input type="hidden" name="by" value="email">
+        <label>Email
+            <input type="text" name="email" th:value="${dsl.email}" required>
+        </label>
+        <button>Tìm</button>
+    </form>
+
+    <form th:action="@{/registration/search/dsl}" method="get" class="toolbar">
+        <input type="hidden" name="by" value="paid">
+        <label>Thanh toán
+            <select name="paid">
+                <option value="true" th:selected="${dsl.paid == true}">Đã thanh toán</option>
+                <option value="false" th:selected="${dsl.paid == false}">Chưa thanh toán</option>
+            </select>
+        </label>
+        <button>Tìm</button>
+    </form>
+
+    <form th:action="@{/registration/search/dsl}" method="get" class="toolbar">
+        <input type="hidden" name="by" value="workshop">
+        <label>Workshop
+            <select name="workshopId" required>
+                <option value="">-- Chọn workshop --</option>
+                <option th:each="w : ${workshops}" th:value="${w.id}" th:text="${w.title}"
+                        th:selected="${w.id == dsl.workshopId}"></option>
+            </select>
+        </label>
+        <button>Tìm</button>
+    </form>
+
+    <form th:action="@{/registration/search/dsl}" method="get" class="toolbar">
+        <input type="hidden" name="by" value="date">
+        <label>Ngày đăng ký
+            <input type="date" name="registerDate" th:value="${dsl.registerDate}" required>
+        </label>
+        <button>Tìm</button>
+    </form>
+
+    <form th:action="@{/registration/search/dsl}" method="get" class="toolbar">
+        <input type="hidden" name="by" value="name">
+        <label>Tên sinh viên chứa
+            <input type="text" name="studentName" th:value="${dsl.studentName}" required>
+        </label>
+        <button>Tìm</button>
+    </form>
+</div>
+
+<section th:if="${items != null}">
+    <h3>Kết quả</h3>
+    <table>
+        <thead>
+        <tr>
+            <th>STT</th>
+            <th>Mã</th>
+            <th>Tên sinh viên</th>
+            <th>Email</th>
+            <th>Số điện thoại</th>
+            <th>Ngày đăng ký</th>
+            <th>Thanh toán</th>
+            <th>Workshop</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="e, s : ${items}">
+            <td th:text="${s.count}"></td>
+            <td th:text="${e.id}"></td>
+            <td th:text="${e.studentName}"></td>
+            <td th:text="${e.email}"></td>
+            <td th:text="${e.phone}"></td>
+            <td th:text="${#temporals.format(e.registerDate, 'dd/MM/yyyy')}"></td>
+            <td th:text="${e.paid ? 'Đã thanh toán' : 'Chưa thanh toán'}"></td>
+            <td th:text="${e.workshop.title}"></td>
+            <td><a th:href="@{/registration/edit/{id}(id=${e.id})}">Sửa</a></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(items)}">
+            <td colspan="9">Không tìm thấy lượt đăng ký phù hợp</td>
+        </tr>
+        </tbody>
+    </table>
+    <p class="info">Tổng số kết quả: <b th:text="${#lists.size(items)}"></b></p>
+</section>
+</body>
+</html>

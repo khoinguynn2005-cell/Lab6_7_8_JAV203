@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Không đủ quyền</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/menu :: menu('')}"></nav>
+
+<h2>Không đủ quyền truy cập</h2>
+<p class="error">
+    Tài khoản của bạn không được phép vào trang này.
+    <span th:if="${session.user != null}">
+        (Bạn đang đăng nhập với vai trò <b th:text="${session.user.role}"></b>)
+    </span>
+</p>
+<p>
+    <a th:href="@{/workshop/index}">Về trang workshop</a> |
+    <a th:href="@{/auth/logout}">Đăng xuất để đổi tài khoản</a>
+</p>
+</body>
+</html>

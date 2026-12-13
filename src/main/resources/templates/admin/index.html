@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản trị hệ thống</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/menu :: menu('admin')}"></nav>
+
+<h2>Quản trị hệ thống</h2>
+
+<p>Xin chào <b th:text="${session.user.fullname}"></b>. Trang này chỉ dành cho tài khoản ADMIN.</p>
+<p class="info">Email đang chờ gửi: <b th:text="${pendingMails}"></b></p>
+
+<h3>Danh sách tài khoản</h3>
+<table>
+    <thead>
+    <tr>
+        <th>Tên đăng nhập</th>
+        <th>Họ tên</th>
+        <th>Email</th>
+        <th>Vai trò</th>
+        <th>Trạng thái</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="a : ${accounts}">
+        <td th:text="${a.username}"></td>
+        <td th:text="${a.fullname}"></td>
+        <td th:text="${a.email}"></td>
+        <td th:text="${a.role}"></td>
+        <td th:text="${a.active ? 'Hoạt động' : 'Đã khóa'}"></td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>

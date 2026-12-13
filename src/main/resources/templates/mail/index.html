@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Gửi email</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/menu :: menu('mail')}"></nav>
+
+<h2>Gửi email</h2>
+
+<p class="message" th:if="${message}" th:text="${message}"></p>
+<p class="error" th:if="${error}" th:text="${error}"></p>
+
+<!-- Không gửi ngay: email được đưa vào hàng đợi, tác vụ nền gửi sau nên trang trả về nhanh -->
+<form th:action="@{/mail/send}" method="post" class="card">
+    <div class="grid">
+        <label>Người nhận
+            <input type="email" name="to" th:value="${to}" maxlength="100" required>
+        </label>
+        <label>Tiêu đề
+            <input type="text" name="subject" th:value="${subject}" maxlength="255" required>
+        </label>
+    </div>
+    <label class="block">Nội dung
+        <textarea name="body" rows="6" maxlength="2000" required th:text="${body}"></textarea>
+    </label>
+    <div class="actions">
+        <button>Gửi email</button>
+    </div>
+</form>
+
+<p class="info">Email đang chờ gửi: <b th:text="${pending}"></b></p>
+</body>
+</html>

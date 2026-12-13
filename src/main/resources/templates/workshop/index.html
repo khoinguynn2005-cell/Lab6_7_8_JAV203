@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Danh sách workshop</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/menu :: menu('workshop')}"></nav>
+
+<h2>Danh sách workshop</h2>
+
+<div th:replace="~{workshop/_table :: table(false)}"></div>
+</body>
+</html>

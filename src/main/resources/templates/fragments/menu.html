@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Menu hien theo dang nhap: u la nguoi dang nhap (null neu chua), staff la ADMIN hoac STAFF -->
+<nav th:fragment="menu(active)" class="menu"
+     th:with="u=${session.user}, staff=${session.user != null and session.user.staff}, admin=${session.user != null and session.user.admin}">
+    <a th:href="@{/workshop/index}" th:classappend="${active == 'workshop'} ? 'active'">Workshop</a>
+    <a th:href="@{/workshop/search}" th:classappend="${active == 'workshop-search'} ? 'active'">Tìm workshop</a>
+    <a th:href="@{/mail/index}" th:classappend="${active == 'mail'} ? 'active'">Gửi email</a>
+
+    <a th:if="${staff}" th:href="@{/workshop/manage/index}" th:classappend="${active == 'workshop-manage'} ? 'active'">Quản lý workshop</a>
+    <a th:if="${staff}" th:href="@{/registration/index}" th:classappend="${active == 'registration'} ? 'active'">Đăng ký</a>
+    <a th:if="${staff}" th:href="@{/registration/search}" th:classappend="${active == 'registration-search'} ? 'active'">Tìm đăng ký</a>
+    <a th:if="${staff}" th:href="@{/report/workshop}" th:classappend="${active == 'report-workshop'} ? 'active'">Báo cáo workshop</a>
+    <a th:if="${staff}" th:href="@{/report/paid}" th:classappend="${active == 'report-paid'} ? 'active'">Báo cáo thanh toán</a>
+    <a th:if="${admin}" th:href="@{/admin/index}" th:classappend="${active == 'admin'} ? 'active'">Quản trị</a>
+
+    <span class="right">
+        <span th:if="${u != null}">
+            Xin chào <b th:text="${u.fullname}"></b> (<span th:text="${u.role}"></span>) |
+            <a th:href="@{/auth/logout}">Đăng xuất</a>
+        </span>
+        <a th:if="${u == null}" th:href="@{/auth/login}" th:classappend="${active == 'login'} ? 'active'">Đăng nhập</a>
+    </span>
+</nav>
+</body>
+</html>

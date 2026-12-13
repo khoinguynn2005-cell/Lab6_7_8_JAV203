@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Tìm kiếm workshop</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/menu :: menu('workshop-search')}"></nav>
+
+<h2>Tìm kiếm workshop</h2>
+
+<p class="error" th:if="${error}" th:text="${error}"></p>
+
+<!-- Bai 2 va 4: @Query ket hop sap xep, phan trang -->
+<h3>Tìm kiếm nâng cao (@Query)</h3>
+<form th:action="@{/workshop/search}" th:object="${filter}" method="get" class="card">
+    <div class="grid">
+        <label>Từ khóa tiêu đề
+            <input type="text" th:field="*{keyword}">
+        </label>
+        <label>Chủ đề
+            <select th:field="*{topic}">
+                <option value="">-- Tất cả --</option>
+                <option th:each="t : ${topics}" th:value="${t}" th:text="${t}"></option>
+            </select>
+        </label>
+        <label>Học phí thấp nhất
+            <input type="number" th:field="*{minFee}" min="0" step="any">
+        </label>
+        <label>Học phí cao nhất
+            <input type="number" th:field="*{maxFee}" min="0" step="any">
+        </label>
+        <label>Trạng thái
+            <select th:field="*{active}">
+                <option value="">-- Tất cả --</option>
+                <option value="true">Đang mở</option>
+                <option value="false">Đã đóng</option>
+            </select>
+        </label>
+        <label>Sắp xếp theo
+            <select name="sort">
+                <option value="startDate" th:selected="${sort == 'startDate'}">Ngày tổ chức</option>
+                <option value="fee" th:selected="${sort == 'fee'}">Học phí</option>
+            </select>
+        </label>
+        <label>Thứ tự
+            <select name="dir">
+                <option value="asc" th:selected="${dir == 'asc'}">Tăng dần</option>
+                <option value="desc" th:selected="${dir == 'desc'}">Giảm dần</option>
+            </select>
+        </label>
+        <label>Số dòng mỗi trang
+            <input type="number" name="size" min="1" max="50" th:value="${page != null ? page.size : 4}">
+        </label>
+    </div>
+    <div class="actions">
+        <button>Tìm kiếm</button>
+        <a th:href="@{/workshop/search}">Xóa điều kiện</a>
+    </div>
+</form>
+
+<!-- Bai 1: DSL, moi form tim theo mot tieu chi -->
+<h3>Tìm nhanh theo một tiêu chí (DSL)</h3>
+<div class="card">
+    <form th:action="@{/workshop/search/dsl}" method="get" class="toolbar">
+        <input type="hidden" name="by" value="topic">
+        <label>Chủ đề
+            <select name="topic">
+                <option value="">-- Chọn chủ đề --</option>
+                <option th:each="t : ${topics}" th:value="${t}" th:text="${t}"
+                        th:selected="${t == dsl.topic}"></option>
+            </select>
+        </label>
+        <button>Tìm</button>
+    </form>
+
+    <form th:action="@{/workshop/search/dsl}" method="get" class="toolbar">
+        <input type="hidden" name="by" value="active">
+        <label>Trạng thái
+            <select name="active">
+                <option value="true" th:selected="${dsl.active == true}">Đang mở</option>
+                <option value="false" th:selected="${dsl.active == false}">Đã đóng</option>
+            </select>
+        </label>
+        <button>Tìm</button>
+    </form>
+
+    <form th:action="@{/workshop/search/dsl}" method="get" class="toolbar">
+        <input type="hidden" name="by" value="fee">
+        <label>Học phí từ
+            <input type="number" name="minFee" min="0" step="any" th:value="${dsl.minFee}" required>
+        </label>
+        <label>đến
+            <input type="number" name="maxFee" min="0" step="any" th:value="${dsl.maxFee}" required>
+        </label>
+        <button>Tìm</button>
+    </form>
+
+    <form th:action="@{/workshop/search/dsl}" method="get" class="toolbar">
+        <input type="hidden" name="by" value="title">
+        <label>Tiêu đề chứa
+            <input type="text" name="keyword" th:value="${dsl.keyword}" required>
+        </label>
+        <button>Tìm</button>
+    </form>
+
+    <form th:action="@{/workshop/search/dsl}" method="get" class="toolbar">
+        <input type="hidden" name="by" value="date">
+        <label>Tổ chức sau ngày
+            <input type="date" name="startAfter" th:value="${dsl.startAfter}" required>
+        </label>
+        <button>Tìm</button>
+    </form>
+
+    <!-- Bai 6: @NamedQuery -->
+    <a th:href="@{/workshop/search/active}">Xem workshop đang mở (@NamedQuery)</a>
+</div>
+
+<section th:if="${items != null}">
+    <h3>Kết quả</h3>
+    <table>
+        <thead>
+        <tr>
+            <th>STT</th>
+            <th>Mã</th>
+            <th>Tiêu đề</th>
+            <th>Chủ đề</th>
+            <th>Học phí</th>
+            <th>Ngày tổ chức</th>
+            <th>Số chỗ</th>
+            <th>Trạng thái</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="w, s : ${items}">
+            <td th:text="${page != null ? s.count + page.number * page.size : s.count}"></td>
+            <td th:text="${w.id}"></td>
+            <td th:text="${w.title}"></td>
+            <td th:text="${w.topic}"></td>
+            <td class="number" th:text="${#numbers.formatDecimal(w.fee, 1, 'COMMA', 0, 'POINT')}"></td>
+            <td th:text="${#temporals.format(w.startDate, 'dd/MM/yyyy')}"></td>
+            <td class="number" th:text="${w.capacity}"></td>
+            <td th:text="${w.active ? 'Đang mở' : 'Đã đóng'}"></td>
+            <td>
+                <a th:if="${session.user != null and session.user.staff}"
+                   th:href="@{/workshop/manage/edit/{id}(id=${w.id})}">Sửa</a>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(items)}">
+            <td colspan="9">Không tìm thấy workshop phù hợp</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <!-- Moi link mang theo toan bo dieu kien de doi trang khong mat tu khoa -->
+    <th:block th:if="${page != null}">
+        <nav class="pager">
+            <a th:unless="${page.first}"
+               th:href="@{/workshop/search(keyword=${filter.keyword},topic=${filter.topic},minFee=${filter.minFee},maxFee=${filter.maxFee},active=${filter.active},sort=${sort},dir=${dir},size=${page.size},page=0)}">First</a>
+            <span th:if="${page.first}" class="disabled">First</span>
+
+            <a th:unless="${page.first}"
+               th:href="@{/workshop/search(keyword=${filter.keyword},topic=${filter.topic},minFee=${filter.minFee},maxFee=${filter.maxFee},active=${filter.active},sort=${sort},dir=${dir},size=${page.size},page=${page.number - 1})}">Previous</a>
+            <span th:if="${page.first}" class="disabled">Previous</span>
+
+            <a th:unless="${page.last}"
+               th:href="@{/workshop/search(keyword=${filter.keyword},topic=${filter.topic},minFee=${filter.minFee},maxFee=${filter.maxFee},active=${filter.active},sort=${sort},dir=${dir},size=${page.size},page=${page.number + 1})}">Next</a>
+            <span th:if="${page.last}" class="disabled">Next</span>
+
+            <a th:unless="${page.last}"
+               th:href="@{/workshop/search(keyword=${filter.keyword},topic=${filter.topic},minFee=${filter.minFee},maxFee=${filter.maxFee},active=${filter.active},sort=${sort},dir=${dir},size=${page.size},page=${page.totalPages - 1})}">Last</a>
+            <span th:if="${page.last}" class="disabled">Last</span>
+        </nav>
+
+        <p class="info">
+            Trang hiện tại: <b th:text="${page.totalPages == 0 ? 0 : page.number + 1}"></b> |
+            Tổng số trang: <b th:text="${page.totalPages}"></b> |
+            Tổng số kết quả: <b th:text="${page.totalElements}"></b>
+        </p>
+    </th:block>
+    <p class="info" th:if="${page == null}">
+        Tổng số kết quả: <b th:text="${#lists.size(items)}"></b>
+    </p>
+</section>
+</body>
+</html>

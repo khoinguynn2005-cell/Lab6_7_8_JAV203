@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- manage = true: trang quan ly (co Edit, Delete); false: trang cong khai chi xem -->
+<section th:fragment="table(manage)"
+         th:with="base=${manage} ? '/workshop/manage/index' : '/workshop/index'">
+    <form th:action="@{${base}}" method="get" class="toolbar">
+        <label>Sắp xếp theo
+            <select name="sort">
+                <option value="id" th:selected="${sort == 'id'}">Mã workshop</option>
+                <option value="title" th:selected="${sort == 'title'}">Tiêu đề</option>
+                <option value="topic" th:selected="${sort == 'topic'}">Chủ đề</option>
+                <option value="fee" th:selected="${sort == 'fee'}">Học phí</option>
+                <option value="startDate" th:selected="${sort == 'startDate'}">Ngày tổ chức</option>
+                <option value="capacity" th:selected="${sort == 'capacity'}">Số lượng chỗ</option>
+            </select>
+        </label>
+        <select name="dir">
+            <option value="asc" th:selected="${dir == 'asc'}">Tăng dần</option>
+            <option value="desc" th:selected="${dir == 'desc'}">Giảm dần</option>
+        </select>
+        <label>Số dòng mỗi trang
+            <input type="number" name="size" min="1" max="50" th:value="${page.size}">
+        </label>
+        <button>Áp dụng</button>
+    </form>
+
+    <table>
+        <thead>
+        <tr>
+            <th>STT</th>
+            <th>Mã</th>
+            <th>Tiêu đề</th>
+            <th>Chủ đề</th>
+            <th>Học phí</th>
+            <th>Ngày tổ chức</th>
+            <th>Số chỗ</th>
+            <th>Trạng thái</th>
+            <th th:if="${manage}"></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="e, s : ${page.content}">
+            <td th:text="${s.count + page.number * page.size}"></td>
+            <td th:text="${e.id}"></td>
+            <td th:text="${e.title}"></td>
+            <td th:text="${e.topic}"></td>
+            <td class="number" th:text="${#numbers.formatDecimal(e.fee, 1, 'COMMA', 0, 'POINT')}"></td>
+            <td th:text="${#temporals.format(e.startDate, 'dd/MM/yyyy')}"></td>
+            <td class="number" th:text="${e.capacity}"></td>
+            <td th:text="${e.active ? 'Đang mở' : 'Đã đóng'}"></td>
+            <td th:if="${manage}">
+                <a th:href="@{/workshop/manage/edit/{id}(id=${e.id},page=${page.number},size=${page.size},sort=${sort},dir=${dir})}">Edit</a>
+                <a th:href="@{/workshop/manage/delete/{id}(id=${e.id},page=${page.number},size=${page.size},sort=${sort},dir=${dir})}"
+                   onclick="return confirm('Xóa workshop này?')">Delete</a>
+            </td>
+        </tr>
+        <tr th:if="${page.empty}">
+            <td th:attr="colspan=${manage} ? 9 : 8">Chưa có workshop nào</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <nav class="pager">
+        <a th:unless="${page.first}" th:href="@{${base}(page=0,size=${page.size},sort=${sort},dir=${dir})}">First</a>
+        <span th:if="${page.first}" class="disabled">First</span>
+
+        <a th:unless="${page.first}" th:href="@{${base}(page=${page.number - 1},size=${page.size},sort=${sort},dir=${dir})}">Previous</a>
+        <span th:if="${page.first}" class="disabled">Previous</span>
+
+        <a th:unless="${page.last}" th:href="@{${base}(page=${page.number + 1},size=${page.size},sort=${sort},dir=${dir})}">Next</a>
+        <span th:if="${page.last}" class="disabled">Next</span>
+
+        <a th:unless="${page.last}" th:href="@{${base}(page=${page.totalPages - 1},size=${page.size},sort=${sort},dir=${dir})}">Last</a>
+        <span th:if="${page.last}" class="disabled">Last</span>
+    </nav>
+
+    <p class="info">
+        Trang hiện tại: <b th:text="${page.totalPages == 0 ? 0 : page.number + 1}"></b> |
+        Tổng số trang: <b th:text="${page.totalPages}"></b> |
+        Tổng số workshop: <b th:text="${page.totalElements}"></b>
+    </p>
+</section>
+</body>
+</html>

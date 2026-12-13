@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Báo cáo thanh toán</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/menu :: menu('report-paid')}"></nav>
+
+<h2>Báo cáo theo trạng thái thanh toán</h2>
+<table>
+    <thead>
+    <tr>
+        <th>Trạng thái</th>
+        <th>Số lượt đăng ký</th>
+        <th>Số tiền</th>
+        <th></th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="row : ${payments}">
+        <td th:text="${row.paid ? 'Đã thanh toán (tiền đã thu)' : 'Chưa thanh toán (còn phải thu)'}"></td>
+        <td class="number" th:text="${row.totalRegistrations}"></td>
+        <td class="number" th:text="${#numbers.formatDecimal(row.amount, 1, 'COMMA', 0, 'POINT')}"></td>
+        <td><a th:href="@{/registration/search(paid=${row.paid})}">Xem danh sách</a></td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(payments)}">
+        <td colspan="4">Chưa có lượt đăng ký nào</td>
+    </tr>
+    </tbody>
+</table>
+<p class="info">Số tiền được tính theo học phí hiện tại của workshop.</p>
+</body>
+</html>

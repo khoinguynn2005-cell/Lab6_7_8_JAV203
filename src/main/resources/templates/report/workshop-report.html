@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Báo cáo theo workshop</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/menu :: menu('report-workshop')}"></nav>
+
+<!-- Bai 5: du lieu tu projection WorkshopReport -->
+<h2>Số lượt đăng ký theo workshop</h2>
+<table>
+    <thead>
+    <tr>
+        <th>Mã</th>
+        <th>Tiêu đề</th>
+        <th>Chủ đề</th>
+        <th>Đã đăng ký</th>
+        <th>Đã thanh toán</th>
+        <th>Chưa thanh toán</th>
+        <th>Tiền đã thu</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="row : ${report}">
+        <td th:text="${row.id}"></td>
+        <td><a th:href="@{/registration/search(workshopId=${row.id})}" th:text="${row.title}"></a></td>
+        <td th:text="${row.topic}"></td>
+        <td class="number" th:text="${row.totalRegistrations}"></td>
+        <td class="number" th:text="${row.paidCount}"></td>
+        <td class="number" th:text="${row.unpaidCount}"></td>
+        <td class="number" th:text="${#numbers.formatDecimal(row.revenue, 1, 'COMMA', 0, 'POINT')}"></td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(report)}">
+        <td colspan="7">Chưa có workshop nào</td>
+    </tr>
+    </tbody>
+</table>
+
+<!-- Bai 6: native SQL tra ve mang Object[] -->
+<h2>Workshop nhiều lượt đăng ký nhất (native SQL)</h2>
+<table>
+    <thead>
+    <tr>
+        <th>Hạng</th>
+        <th>Mã</th>
+        <th>Tiêu đề</th>
+        <th>Số lượt đăng ký</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="row, s : ${top}">
+        <td th:text="${s.count}"></td>
+        <td th:text="${row[0]}"></td>
+        <td th:text="${row[1]}"></td>
+        <td class="number" th:text="${row[2]}"></td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(top)}">
+        <td colspan="4">Chưa có workshop nào</td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>

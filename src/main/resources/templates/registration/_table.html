@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<table th:fragment="table">
+    <thead>
+    <tr>
+        <th>STT</th>
+        <th>Mã</th>
+        <th>Tên sinh viên</th>
+        <th>Email</th>
+        <th>Số điện thoại</th>
+        <th>Ngày đăng ký</th>
+        <th>Thanh toán</th>
+        <th>Workshop</th>
+        <th></th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="e, s : ${items}">
+        <td th:text="${s.count}"></td>
+        <td th:text="${e.id}"></td>
+        <td th:text="${e.studentName}"></td>
+        <td th:text="${e.email}"></td>
+        <td th:text="${e.phone}"></td>
+        <td th:text="${#temporals.format(e.registerDate, 'dd/MM/yyyy')}"></td>
+        <td th:text="${e.paid ? 'Đã thanh toán' : 'Chưa thanh toán'}"></td>
+        <td th:text="${e.workshop.title}"></td>
+        <td>
+            <a th:href="@{/registration/edit/{id}(id=${e.id})}">Edit</a>
+            <a th:href="@{/registration/delete/{id}(id=${e.id})}"
+               onclick="return confirm('Xóa lượt đăng ký này?')">Delete</a>
+        </td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(items)}">
+        <td colspan="9">Chưa có lượt đăng ký nào</td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>

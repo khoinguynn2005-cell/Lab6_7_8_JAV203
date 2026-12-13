@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<form th:fragment="form" th:object="${form}" method="post" class="card">
+    <div class="grid">
+        <label>Mã workshop
+            <input type="text" th:field="*{id}" readonly placeholder="Tự động tạo">
+        </label>
+        <label>Tiêu đề
+            <input type="text" th:field="*{title}" maxlength="150" required>
+        </label>
+        <label>Chủ đề
+            <input type="text" th:field="*{topic}" maxlength="100" required>
+        </label>
+        <label>Học phí
+            <input type="number" th:field="*{fee}" min="0" step="any" required>
+        </label>
+        <label>Ngày tổ chức
+            <input type="date" th:field="*{startDate}" required>
+        </label>
+        <label>Số lượng chỗ
+            <input type="number" th:field="*{capacity}" min="1" required>
+        </label>
+        <label class="check">
+            <input type="checkbox" th:field="*{active}"> Đang mở
+        </label>
+    </div>
+
+    <div class="actions">
+        <button th:formaction="@{/workshop/manage/create(page=${page.number},size=${page.size},sort=${sort},dir=${dir})}"
+                th:disabled="*{id != null}">Create</button>
+        <button th:formaction="@{/workshop/manage/update(page=${page.number},size=${page.size},sort=${sort},dir=${dir})}"
+                th:disabled="*{id == null}">Update</button>
+        <a th:if="*{id != null}"
+           th:href="@{/workshop/manage/delete/{id}(id=*{id},page=${page.number},size=${page.size},sort=${sort},dir=${dir})}"
+           onclick="return confirm('Xóa workshop này?')">Delete</a>
+        <a th:href="@{/workshop/manage/index(page=${page.number},size=${page.size},sort=${sort},dir=${dir})}">Reset</a>
+    </div>
+</form>
+</body>
+</html>

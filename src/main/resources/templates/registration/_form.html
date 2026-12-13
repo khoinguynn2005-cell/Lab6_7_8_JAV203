@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<form th:fragment="form" th:object="${form}" method="post" class="card">
+    <div class="grid">
+        <label>Mã đăng ký
+            <input type="text" th:field="*{id}" readonly placeholder="Tự động tạo">
+        </label>
+        <label>Tên sinh viên
+            <input type="text" th:field="*{studentName}" maxlength="100" required>
+        </label>
+        <label>Email
+            <input type="email" th:field="*{email}" maxlength="100" required>
+        </label>
+        <label>Số điện thoại
+            <input type="tel" th:field="*{phone}" maxlength="20">
+        </label>
+        <label>Ngày đăng ký
+            <input type="date" th:field="*{registerDate}">
+        </label>
+        <label>Workshop
+            <select th:field="*{workshop.id}" required>
+                <option value="">-- Chọn workshop --</option>
+                <!-- Workshop đã đóng bị khóa, trừ workshop mà lượt đăng ký này đang thuộc về -->
+                <option th:each="w : ${workshops}" th:value="${w.id}"
+                        th:disabled="${!w.active and w.id != form.workshop.id}"
+                        th:text="${w.title + (w.active ? '' : ' (đã đóng)')}"></option>
+            </select>
+        </label>
+        <label class="check">
+            <input type="checkbox" th:field="*{paid}"> Đã thanh toán
+        </label>
+    </div>
+
+    <div class="actions">
+        <button th:formaction="@{/registration/create}" th:disabled="*{id != null}">Create</button>
+        <button th:formaction="@{/registration/update}" th:disabled="*{id == null}">Update</button>
+        <a th:if="*{id != null}" th:href="@{/registration/delete/{id}(id=*{id})}"
+           onclick="return confirm('Xóa lượt đăng ký này?')">Delete</a>
+        <a th:href="@{/registration/index}">Reset</a>
+    </div>
+</form>
+</body>
+</html>
